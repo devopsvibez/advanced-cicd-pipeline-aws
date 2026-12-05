@@ -77,7 +77,7 @@ cat provider.tf variables.tf outputs.tf     ## Check the variables & outputs
 
 *Why: the security group allows SSH/Jenkins only from your IP, so Terraform needs to know it.*
 
-Go to <https://www.whatismyip.com/> in the browser and copy your IP, then:
+Go to "https://www.whatismyip.com/" in browser, copy your IP, then:
 
 ```sh
 vim terraform.tfvars
@@ -150,7 +150,11 @@ ssh_commands = {
 }
 ```
 
-📸 *Screenshot: the 3 instances running in the AWS console.*
+![The 3 instances running in the AWS console](images/01-ec2-instances.jpg)
+
+*Security group inbound rules (your own IP shows in the Source column):*
+
+![Security group inbound rules](images/02-security-group-rules.jpg)
 
 ## Step 8 — Install Ansible on the controller
 
@@ -430,12 +434,20 @@ Manage Jenkins → System → SonarQube servers → Add SonarQube:
 
 Save.
 
+After a successful run, the project on SonarCloud shows the quality gate result:
+
+![SonarCloud quality gate passed](images/05-sonarcloud-quality-gate-passed.png)
+
 ## Step 26 — Docker Hub credentials
 
 *Why: the publish stage pushes the image to Docker Hub, and Docker Hub requires a token — never your password.*
 
 1. hub.docker.com (`devopsvibezlab` account) → Account settings → Personal access tokens → generate, **Read & Write** (not Delete), short expiry
 2. Jenkins → Add Credentials → Kind: **Username with password** → Username `devopsvibezlab` → Password: the token → ID: `dockerhub` → Create
+
+After the publish stage runs, the image appears on Docker Hub:
+
+![Docker Hub image](images/06-dockerhub-image.png)
 
 ## Step 27 — First scan and PR build
 
@@ -493,11 +505,25 @@ terraform -chdir=terraform apply attach-role.plan
 
 **Browser (Jenkins):** `project-multibranch` → Branches → `maven-pipeline` → **Build with Parameters** (or Build Now), keep **PUBLISH** and **DEPLOY** ticked, build once.
 
+![Build with Parameters](images/03-jenkins-build-with-parameters.jpg)
+
+A green run, every stage passed:
+
+![Pipeline run with all stages green](images/04-pipeline-all-green.jpg)
+
 Once the build succeeds, open the app in the browser at the load balancer URL:
 
 ```text
 http://<NLB-DNS>.elb.us-east-1.amazonaws.com/
 ```
+
+The app, live:
+
+![Chapter & Co. home page](images/07-app-home.jpg)
+
+![Telugu books](images/08-app-telugu-books.jpg)
+
+![English books](images/09-app-english-books.jpg)
 
 ## Step 33 — Merge the PR
 
@@ -534,3 +560,4 @@ Verify in the AWS console that every resource is gone — a returned command doe
 - Jenkins port 8080 is restricted to your own IP (`my_ip` in tfvars)
 - Node secrets and tokens are pasted at hidden prompts, never typed into the command line, chat or Git
 - Fork PR discovery is disabled so strangers' code never runs on your agent
+
